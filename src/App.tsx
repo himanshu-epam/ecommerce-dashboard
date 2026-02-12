@@ -1,35 +1,65 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import { products } from "./data/products";
+import { useProducts } from "./hooks/useProducts";
 
-function App() {
-  const [count, setCount] = useState(0)
+import Header from "./components/Header";
+import ProductFilters from "./components/ProductFilters";
+import ProductGrid from "./components/ProductGrid";
+import CartSidebar from "./components/CartSidebar";
+
+const App = () => {
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  /**
+   * useProducts custom hook handles ALL filtering logic.
+   * The component just receives ready-to-use values.
+   *
+   * Compare to doing this WITHOUT a custom hook — you'd have
+   * search state, category state, useMemo for filtering, categories
+   * extraction — all cluttering this component.
+   *
+   * With the hook, App stays clean and focused on LAYOUT.
+   */
+  const {
+    search,
+    setSearch,
+    category,
+    setCategory,
+    categories,
+    filteredProducts,
+    resultCount,
+    totalCount,
+  } = useProducts(products);
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <div className="min-h-screen bg-gray-950 text-gray-100">
+      {/* Background effect */}
+      <div className="fixed inset-0 bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950 -z-10" />
+      <div className="fixed top-0 right-1/4 w-[500px] h-[500px] bg-purple-500/5 rounded-full blur-3xl -z-10" />
+      <div className="fixed bottom-0 left-1/4 w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-3xl -z-10" />
 
-export default App
+      <Header
+        onCartToggle={() => setIsCartOpen(!isCartOpen)}
+        isCartOpen={isCartOpen}
+      />
+
+      <main className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+        <ProductFilters
+          search={search}
+          onSearchChange={setSearch}
+          category={category}
+          onCategoryChange={setCategory}
+          categories={categories}
+          resultCount={resultCount}
+          totalCount={totalCount}
+        />
+
+        <ProductGrid products={filteredProducts} />
+      </main>
+
+      <CartSidebar isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+    </div>
+  );
+};
+
+export default App;
